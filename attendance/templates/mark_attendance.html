@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6 text-center">
+        <div class="card p-5 shadow-lg border-0">
+            <div class="mb-4">
+                <i class="fas fa-user-shield fa-4x text-primary"></i>
+            </div>
+            <h2 class="fw-bold text-dark">Face Verification</h2>
+            <p class="text-muted mb-4">Click the button below to start the scan. The camera window will appear shortly.</p>
+            
+            <div id="loader" class="d-none mb-4">
+                <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;"></div>
+                <p class="mt-3 fw-bold text-primary animate-pulse">Scanning Face... Please Wait</p>
+            </div>
+
+            <button id="scanBtn" onclick="startAI()" class="btn btn-primary btn-lg w-100 py-3 shadow-sm fw-bold">
+                <i class="fas fa-video me-2"></i>Launch AI Scanner
+            </button>
+            
+            <div id="successMsg" class="mt-4 d-none">
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle me-2"></i> Scanner is now active!
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function startAI() {
+    const loader = document.getElementById('loader');
+    const scanBtn = document.getElementById('scanBtn');
+    const successMsg = document.getElementById('successMsg');
+    
+    // UI Feedback: Show loading, hide button
+    loader.classList.remove('d-none');
+    scanBtn.classList.add('d-none');
+
+    fetch('/start-recognition/')
+    .then(res => res.json())
+    .then(data => {
+        // Show a brief success message instead of a popup
+        successMsg.classList.remove('d-none');
+        
+        // After 6 seconds, reset the view so another student can use it
+        setTimeout(() => {
+            loader.classList.add('d-none');
+            successMsg.classList.add('d-none');
+            scanBtn.classList.remove('d-none');
+        }, 6000);
+    })
+    .catch(err => {
+        console.error(err);
+        alert("System Error: Could not reach the server.");
+        loader.classList.add('d-none');
+        scanBtn.classList.remove('d-none');
+    });
+}
+</script>
+
+<style>
+    .animate-pulse {
+        animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.5; }
+        100% { opacity: 1; }
+    }
+</style>
+{% endblock %}
